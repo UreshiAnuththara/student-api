@@ -21,7 +21,10 @@ public class StudentController {
     }
 
     @PostMapping
-    public Student create(@RequestBody Student s) {
+    public Student create(@RequestBody StudentRequest req) {
+        Student s = new Student();
+        s.setName(req.getName());
+        s.setEmail(req.getEmail());
         return repo.save(s);
     }
 
@@ -32,8 +35,11 @@ public class StudentController {
     }
 
     @PutMapping("/{id}")
-    public Student update(@PathVariable Long id, @RequestBody Student s) {
-        s.setId(id);
+    public Student update(@PathVariable Long id, @RequestBody StudentRequest req) {
+        Student s = repo.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        s.setName(req.getName());
+        s.setEmail(req.getEmail());
         return repo.save(s);
     }
 
