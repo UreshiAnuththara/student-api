@@ -27,6 +27,7 @@ jobs:
       - name: 1. Build and unit test
         run: mvn -B verify
 
+      # SonarCloud step (private repo issue sort wunama uncomment karanna)
       # - name: 2. SonarCloud scan and quality gate
       #   env:
       #     SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -41,12 +42,14 @@ jobs:
         run: docker build -t $ECR_REPO:${{ github.sha }} .
 
       - name: 4. Trivy vulnerability scan
-        uses: aquasecurity/trivy-action@v0.33.1
-        with:
-          image-ref: ${{ env.ECR_REPO }}:${{ github.sha }}
-          severity: CRITICAL
-          exit-code: '1'
-          ignore-unfixed: true
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image \
+            --severity CRITICAL \
+            --exit-code 1 \
+            --ignore-unfixed \
+            $ECR_REPO:${{ github.sha }}
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
